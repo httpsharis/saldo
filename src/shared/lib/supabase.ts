@@ -6,15 +6,12 @@ const rawSupabaseAnonKey =
   process.env.EXPO_PUBLIC_SUPABASE_KEY ??
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
-if (!rawSupabaseUrl || !rawSupabaseAnonKey) {
-  throw new Error(
-    '[Supabase] Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_KEY.'
-  );
-}
-
 // 1. Guaranteed string types (resolves 'string | undefined' error)
-export const supabaseUrl: string = rawSupabaseUrl;
-export const supabaseAnonKey: string = rawSupabaseAnonKey;
+export const supabaseUrl: string = rawSupabaseUrl ?? '';
+export const supabaseAnonKey: string = rawSupabaseAnonKey ?? '';
+export const hasSupabaseConfig: boolean = Boolean(
+  rawSupabaseUrl && rawSupabaseAnonKey
+);
 
 const SafeWebSocket = (
   typeof WebSocket !== 'undefined' ? WebSocket : class { }
@@ -26,6 +23,12 @@ const SafeWebSocket = (
 export function createSupabaseClient(
   getToken: () => Promise<string | null>
 ): SupabaseClient<Database, 'public'> {
+  if (!hasSupabaseConfig) {
+    throw new Error(
+      '[Supabase] Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_KEY.'
+    );
+  }
+
   return createClient<Database, 'public'>(supabaseUrl, supabaseAnonKey, {
     db: {
       schema: 'public',

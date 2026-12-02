@@ -217,14 +217,18 @@ function CapsuleTabBar({ state, navigation }: CapsuleTabBarProps) {
         {/* Inner Rounded Pill Clipping Wrapper (Ensures BlurView is a Pill, NEVER a Rectangle) */}
         <Animated.View
           layout={TAB_TRANSITION}
-          className="flex-row items-center px-3 py-2 rounded-full border border-surface-border bg-surface-blur"
+          className={`flex-row items-center px-3 py-2 rounded-full border border-surface-border ${
+            Platform.OS === "ios" ? "bg-surface-blur" : "bg-surface/95"
+          }`}
           style={{ borderRadius: 9999, overflow: "hidden" }}
         >
-          <BlurView
-            intensity={80}
-            tint={isDark ? "dark" : "light"}
-            style={StyleSheet.absoluteFill}
-          />
+          {Platform.OS === "ios" && (
+            <BlurView
+              intensity={80}
+              tint={isDark ? "dark" : "light"}
+              style={StyleSheet.absoluteFill}
+            />
+          )}
 
           {/* Left Tabs: Home & Budget */}
           {LEFT_TABS.map(renderTabButton)}

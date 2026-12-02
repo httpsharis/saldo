@@ -6,7 +6,7 @@ import { Slot } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useColorScheme, vars } from "nativewind";
 import React, { useEffect } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import {
@@ -14,6 +14,7 @@ import {
   ReanimatedLogLevel,
 } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { hasSupabaseConfig } from "@shared/lib/supabase";
 import { ErrorBoundary } from "@shared/ui/ErrorBoundary";
 import { queryClient } from "@store/client";
 import { useUserStore } from "@store/userStore";
@@ -25,11 +26,7 @@ configureReanimatedLogger({
   strict: false,
 });
 
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
-
-if (!publishableKey) {
-  throw new Error("Add your Clerk Publishable Key to the .env file");
-}
+const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
 
 const LIGHT_VARS = vars({
   "--color-canvas": "#F7F7F5",
@@ -105,6 +102,30 @@ function ThemeRoot({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout() {
+  if (!publishableKey || !hasSupabaseConfig) {
+    const missing = [
+      !publishableKey && "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY",
+      !hasSupabaseConfig &&
+        "EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_KEY",
+    ].filter(Boolean);
+
+    return (
+      <SafeAreaProvider>
+        <ThemeRoot>
+          <View className="flex-1 bg-canvas items-center justify-center px-6">
+            <Text className="text-lg font-extrabold text-ink text-center mb-2">
+              Missing Build Configuration
+            </Text>
+            <Text className="text-xs text-ink-muted text-center">
+              Configure {missing.join(" and ")} in EAS environment variables and
+              rebuild the app.
+            </Text>
+          </View>
+        </ThemeRoot>
+      </SafeAreaProvider>
+    );
+  }
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

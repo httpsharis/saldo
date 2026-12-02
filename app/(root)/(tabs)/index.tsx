@@ -399,7 +399,6 @@ export default function HomeScreen() {
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={5}
-        removeClippedSubviews={true}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

@@ -1,7 +1,7 @@
 import { cn } from "@shared/lib/cn";
 import { BlurView } from "expo-blur";
 import { useColorScheme } from "nativewind";
-import { StyleSheet, View, ViewProps } from "react-native";
+import { Platform, StyleSheet, View, ViewProps } from "react-native";
 
 export type SurfaceVariant = "flat" | "raised" | "overlay";
 
@@ -24,12 +24,21 @@ export function Surface({
   if (variant === "overlay") {
     return (
       <View className={cn("overflow-hidden rounded-card", className)} {...rest}>
-        <BlurView
-          intensity={BLUR_INTENSITY[scheme]}
-          tint={scheme}
-          style={StyleSheet.absoluteFill}
+        {Platform.OS === "ios" && (
+          <BlurView
+            intensity={BLUR_INTENSITY[scheme]}
+            tint={scheme}
+            style={StyleSheet.absoluteFill}
+          />
+        )}
+        <View
+          className={cn(
+            "absolute inset-0",
+            Platform.OS === "ios"
+              ? "bg-canvas/70 dark:bg-canvas-dark/70"
+              : "bg-canvas/95 dark:bg-canvas-dark/95",
+          )}
         />
-        <View className="absolute inset-0 bg-canvas/70 dark:bg-canvas-dark/70" />
         {children}
       </View>
     );

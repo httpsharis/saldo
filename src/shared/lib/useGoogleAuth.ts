@@ -13,9 +13,9 @@ export function useGoogleAuth() {
 
   useEffect(() => {
     // Warms up the system browser to prevent handshake timeout
-    WebBrowser.warmUpAsync();
+    void WebBrowser.warmUpAsync().catch(() => {});
     return () => {
-      WebBrowser.coolDownAsync();
+      void WebBrowser.coolDownAsync().catch(() => {});
     };
   }, []);
 
